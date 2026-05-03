@@ -1,0 +1,784 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ff: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --phase-h: #1a1a2e;
+    --accent: #4f46e5;
+    --accent2: #0f766e;
+    --accent3: #b45309;
+    --accent4: #7c3aed;
+    --muted: var(--color-text-secondary);
+    --bg-card: var(--color-background-primary);
+    --border: var(--color-border-tertiary);
+    --radius: 10px;
+  }
+
+  .wrap { font-family: var(--ff); padding: 1.5rem 0; }
+
+  .top-bar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 2rem;
+    padding-bottom: 1rem; border-bottom: 0.5px solid var(--border);
+  }
+  .top-bar h1 { font-size: 18px; font-weight: 600; color: var(--color-text-primary); }
+  .top-bar span { font-size: 12px; font-family: var(--mono); color: var(--muted); background: var(--color-background-secondary); padding: 3px 8px; border-radius: 20px; border: 0.5px solid var(--border); }
+
+  .phase-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab {
+    font-size: 12px; font-family: var(--mono); font-weight: 600;
+    padding: 5px 12px; border-radius: 20px; cursor: pointer;
+    border: 0.5px solid var(--border);
+    color: var(--muted); background: var(--color-background-secondary);
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+  .tab:hover:not(.active) { border-color: var(--color-border-secondary); }
+
+  .phase-section { display: none; }
+  .phase-section.visible { display: block; }
+
+  .phase-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+  .phase-num {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px; white-space: nowrap; margin-top: 2px;
+  }
+  .phase-num.fe { background: #ede9fe; color: #4f46e5; }
+  .phase-num.be { background: #d1fae5; color: #065f46; }
+  .phase-num.db { background: #fef3c7; color: #92400e; }
+  .phase-num.int { background: #ede9fe; color: #6d28d9; }
+
+  .phase-title { font-size: 20px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px; }
+  .phase-why { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .scenario-box {
+    background: var(--color-background-secondary);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px; margin-bottom: 1.5rem;
+    font-size: 13px; color: var(--color-text-primary); line-height: 1.6;
+  }
+  .scenario-box .label { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .scenario-box.be { border-color: var(--accent2); }
+  .scenario-box.db { border-color: var(--accent3); }
+  .scenario-box.int { border-color: var(--accent4); }
+
+  .projects-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  .project-card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    background: var(--bg-card);
+  }
+  .project-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; cursor: pointer;
+    border-bottom: 0.5px solid transparent;
+    transition: background 0.1s;
+  }
+  .project-head:hover { background: var(--color-background-secondary); }
+  .project-head.open { border-bottom-color: var(--border); }
+
+  .proj-left { display: flex; align-items: center; gap: 10px; }
+  .proj-num { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--muted); }
+  .proj-name { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+  .proj-tag { font-size: 11px; font-family: var(--mono); padding: 2px 8px; border-radius: 20px; }
+  .proj-tag.week { background: #ede9fe; color: #4f46e5; }
+  .proj-tag.week-be { background: #d1fae5; color: #065f46; }
+  .proj-tag.week-db { background: #fef3c7; color: #92400e; }
+  .proj-tag.week-int { background: #fce7f3; color: #9d174d; }
+
+  .chevron { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+  .chevron.rotated { transform: rotate(90deg); }
+
+  .project-body { display: none; padding: 16px; }
+  .project-body.open { display: block; }
+
+  .section-label {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    text-transform: uppercase; color: var(--muted);
+    margin: 0 0 8px; letter-spacing: 0.05em;
+  }
+
+  .real-scenario {
+    background: var(--color-background-secondary);
+    border-radius: var(--radius); padding: 10px 14px;
+    margin-bottom: 14px; font-size: 13px; color: var(--color-text-primary);
+    line-height: 1.6;
+  }
+
+  .concepts-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px; margin-bottom: 14px;
+  }
+  .concept-item {
+    border: 0.5px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; background: var(--color-background-secondary);
+  }
+  .concept-item .c-name { font-size: 12px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 2px; }
+  .concept-item .c-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  .steps-list { list-style: none; margin-bottom: 14px; }
+  .steps-list li {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 6px 0; border-bottom: 0.5px solid var(--border);
+    font-size: 13px; color: var(--color-text-primary); line-height: 1.5;
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .step-n {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    min-width: 20px; margin-top: 2px; color: var(--muted);
+  }
+
+  .resources-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .res-chip {
+    font-size: 11px; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 20px;
+    border: 0.5px solid var(--border);
+    color: var(--color-text-primary);
+    background: var(--color-background-secondary);
+    cursor: pointer; text-decoration: none;
+  }
+  .res-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .outcome-bar {
+    background: var(--color-background-secondary);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 12px; color: var(--color-text-primary);
+    border-left: 3px solid #4f46e5;
+    line-height: 1.5;
+  }
+  .outcome-bar.be { border-color: #0f766e; }
+  .outcome-bar.db { border-color: #b45309; }
+  .outcome-bar.int { border-color: #7c3aed; }
+
+  .timeline-strip {
+    display: flex; gap: 4px; margin-bottom: 2rem; flex-wrap: wrap;
+  }
+  .week-pill {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px; cursor: pointer;
+    border: 0.5px solid var(--border);
+    color: var(--muted); background: var(--color-background-secondary);
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .week-pill:hover { border-color: var(--color-border-secondary); color: var(--color-text-primary); }
+
+  .daily-sys {
+    margin-top: 1.5rem;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .daily-head {
+    padding: 10px 16px; background: var(--color-background-secondary);
+    font-size: 12px; font-weight: 600; font-family: var(--mono);
+    color: var(--muted); border-bottom: 0.5px solid var(--border);
+  }
+  .daily-body { display: flex; gap: 0; }
+  .daily-col {
+    flex: 1; padding: 12px 16px; border-right: 0.5px solid var(--border);
+    font-size: 12px; line-height: 1.7; color: var(--color-text-primary);
+  }
+  .daily-col:last-child { border-right: none; }
+  .daily-col strong { display: block; font-weight: 600; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+
+  .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">Full Stack Development 2-Month Roadmap with project-by-project guide</h2>
+
+  <div class="top-bar">
+    <h1>Full Stack Roadmap</h1>
+    <span>2 months · 4 phases · 9 projects</span>
+    <span>3–5 hrs/day</span>
+  </div>
+
+  <div class="phase-tabs">
+    <div class="tab active" onclick="showPhase('fe', this)">01 Frontend</div>
+    <div class="tab" onclick="showPhase('be', this)">02 Backend</div>
+    <div class="tab" onclick="showPhase('db', this)">03 Database</div>
+    <div class="tab" onclick="showPhase('int', this)">04 Integration</div>
+  </div>
+
+  <!-- FRONTEND -->
+  <div class="phase-section visible" id="phase-fe">
+    <div class="phase-header">
+      <span class="phase-num fe">Week 1–2</span>
+      <div>
+        <div class="phase-title">Frontend — What users touch</div>
+        <div class="phase-why">HTML structures content. CSS makes it look right. JavaScript makes it respond. React scales it. Every app you use daily — Swiggy, Zomato, Instagram — starts here.</div>
+      </div>
+    </div>
+    <div class="scenario-box">
+      <div class="label">Real-world scenario</div>
+      You open Swiggy. You see restaurant cards, a search bar, filters, an "Add" button. Every visible element — the layout, colors, button — is frontend. When you tap "Add +1", JavaScript captures that click before anything reaches a server.
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P1</span>
+            <span class="proj-name">Zomato-style Restaurant Listing Page</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week">Week 1 · HTML + CSS</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">When you open Zomato, you see a grid of restaurant cards — each has a photo, name, rating, cuisine type, delivery time, and cost. That entire page is pure HTML + CSS. No JavaScript needed to display it.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Semantic HTML</div><div class="c-desc">article, header, main, section, nav — use real tags, not div soup</div></div>
+            <div class="concept-item"><div class="c-name">CSS Box Model</div><div class="c-desc">margin, padding, border, width — how every element takes up space</div></div>
+            <div class="concept-item"><div class="c-name">Flexbox</div><div class="c-desc">align cards in a row, center content — the core layout tool</div></div>
+            <div class="concept-item"><div class="c-name">CSS Grid</div><div class="c-desc">responsive card grids that reflow on mobile vs desktop</div></div>
+            <div class="concept-item"><div class="c-name">Typography</div><div class="c-desc">font-size, line-height, font-weight, Google Fonts</div></div>
+            <div class="concept-item"><div class="c-name">Colors + Variables</div><div class="c-desc">--primary-color in :root, reuse across the whole page</div></div>
+            <div class="concept-item"><div class="c-name">Hover Effects</div><div class="c-desc">:hover, transition, transform: scale — card lifts on hover</div></div>
+            <div class="concept-item"><div class="c-name">Responsive Design</div><div class="c-desc">@media queries — 3-col desktop, 1-col mobile</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Create index.html — add a nav bar with logo + search input using semantic nav + input tags</li>
+            <li><span class="step-n">02</span>Build one restaurant card: img, h2 (name), p (cuisine), span (rating with ★), span (30 min, ₹200)</li>
+            <li><span class="step-n">03</span>Duplicate that card 8–12 times inside a div.card-grid. Style with CSS Grid: repeat(auto-fill, minmax(260px, 1fr))</li>
+            <li><span class="step-n">04</span>Add a filter bar above the grid — "Pure Veg", "Rating 4.0+", "Under ₹150" as clickable tags (just HTML + CSS for now)</li>
+            <li><span class="step-n">05</span>Style the nav with position: sticky so it stays on top while you scroll</li>
+            <li><span class="step-n">06</span>Add @media (max-width: 600px) to collapse the grid to 1 column. Check in browser DevTools mobile view.</li>
+            <li><span class="step-n">07</span>Add a hero banner above the grid — a large div with a background image, centered text, and a search bar overlay</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://www.youtube.com/@KunalKushwaha" target="_blank">Kunal Kushwaha (YT)</a>
+            <a class="res-chip" href="https://developer.mozilla.org/en-US/docs/Learn/HTML" target="_blank">MDN HTML Guide</a>
+            <a class="res-chip" href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/" target="_blank">CSS-Tricks Flexbox</a>
+            <a class="res-chip" href="https://css-tricks.com/snippets/css/complete-guide-grid/" target="_blank">CSS-Tricks Grid</a>
+            <a class="res-chip" href="https://web.dev/learn/css/" target="_blank">web.dev Learn CSS</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar">Build any static product or marketing page. You understand layout, structure, and responsive design — the foundation of every UI in existence.</div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P2</span>
+            <span class="proj-name">Amazon Add-to-Cart Interaction</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week">Week 1–2 · JavaScript</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">On Amazon, when you click "Add to Cart" — the cart icon in the top right instantly shows +1. No page reload. That's JavaScript listening for a click event and updating the DOM in real-time.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">DOM Selection</div><div class="c-desc">document.querySelector, getElementById — grab any element</div></div>
+            <div class="concept-item"><div class="c-name">Event Listeners</div><div class="c-desc">addEventListener('click', fn) — respond to user actions</div></div>
+            <div class="concept-item"><div class="c-name">DOM Manipulation</div><div class="c-desc">textContent, innerHTML, classList.add/remove</div></div>
+            <div class="concept-item"><div class="c-name">Arrays & Objects</div><div class="c-desc">Store cart items as [{name, price, qty}]</div></div>
+            <div class="concept-item"><div class="c-name">Array Methods</div><div class="c-desc">find(), filter(), map(), reduce() — manipulate cart data</div></div>
+            <div class="concept-item"><div class="c-name">Template Literals</div><div class="c-desc">Build HTML strings: `&lt;li&gt;${item.name} — ₹${item.price}&lt;/li&gt;`</div></div>
+            <div class="concept-item"><div class="c-name">localStorage</div><div class="c-desc">Save cart to browser so it persists on refresh</div></div>
+            <div class="concept-item"><div class="c-name">Conditional Logic</div><div class="c-desc">If item already in cart → increment qty, else add new</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Reuse P1's restaurant cards. Add an "Add to Cart" button to each card</li>
+            <li><span class="step-n">02</span>In script.js: create a cart = [] array. Each cart item = {name: "...", price: 200, qty: 1}</li>
+            <li><span class="step-n">03</span>Add event listener to each button. On click: check if item exists in cart (use .find()). If yes, qty++. If no, push new item.</li>
+            <li><span class="step-n">04</span>Build a renderCart() function that loops over cart array and creates HTML list items with total price using .reduce()</li>
+            <li><span class="step-n">05</span>Add a cart sidebar panel (position: fixed right). Show/hide it with a cart icon button</li>
+            <li><span class="step-n">06</span>Add a "Remove" button per item. On click: filter that item out of the array, re-render</li>
+            <li><span class="step-n">07</span>Save cart to localStorage on every update. On page load, read from localStorage and restore cart</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://javascript.info" target="_blank">javascript.info (best JS resource)</a>
+            <a class="res-chip" href="https://www.youtube.com/@akshaymarch7" target="_blank">Akshay Saini (YT)</a>
+            <a class="res-chip" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">MDN JavaScript</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar">Understand how every interactive web app works at its core. DOM events + array manipulation = 80% of frontend JavaScript in real products.</div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P3</span>
+            <span class="proj-name">Swiggy-style Food Ordering UI in React</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week">Week 2 · React</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">Swiggy's UI updates in real-time — when you change filter to "Rating 4.5+", the cards refresh instantly. When you add an item, the cart count updates. React makes this possible by re-rendering only what changed instead of reloading the whole page.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">JSX</div><div class="c-desc">Write HTML inside JavaScript. &lt;Card name="Biryani" /&gt; — this is JSX</div></div>
+            <div class="concept-item"><div class="c-name">Components</div><div class="c-desc">function RestaurantCard() — reusable UI blocks</div></div>
+            <div class="concept-item"><div class="c-name">Props</div><div class="c-desc">Pass data into components like HTML attributes</div></div>
+            <div class="concept-item"><div class="c-name">useState</div><div class="c-desc">Let React know when data changes so it re-renders</div></div>
+            <div class="concept-item"><div class="c-name">useEffect</div><div class="c-desc">Run code when component loads (like fetching data)</div></div>
+            <div class="concept-item"><div class="c-name">Conditional Rendering</div><div class="c-desc">{isLoading ? &lt;Spinner /&gt; : &lt;CardList /&gt;}</div></div>
+            <div class="concept-item"><div class="c-name">Lists + .map()</div><div class="c-desc">Render a card for each item in an array</div></div>
+            <div class="concept-item"><div class="c-name">Event Handling</div><div class="c-desc">onClick, onChange — React style event binding</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>npx create-react-app swiggy-clone. Delete boilerplate. Create components folder.</li>
+            <li><span class="step-n">02</span>Create RestaurantCard.jsx — accepts props: name, rating, cuisines, deliveryTime. Returns JSX card UI.</li>
+            <li><span class="step-n">03</span>In App.jsx: hardcode a restaurants = [{...}, {...}] array. Use .map() to render RestaurantCard for each</li>
+            <li><span class="step-n">04</span>Add useState for a search query. Add an input that updates the state onChange</li>
+            <li><span class="step-n">05</span>Filter restaurants array based on search query before .map() — UI updates live as you type</li>
+            <li><span class="step-n">06</span>Add a "Top Rated" filter button. On click: use useState to toggle a filter. Filter for rating >= 4.5 when active</li>
+            <li><span class="step-n">07</span>Add useEffect to simulate API call: setTimeout → setRestaurants(data) after 1 second. Show "Loading..." until data arrives</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://react.dev/learn" target="_blank">react.dev (official)</a>
+            <a class="res-chip" href="https://www.youtube.com/@akshaymarch7" target="_blank">Namaste React — Akshay Saini</a>
+            <a class="res-chip" href="https://scrimba.com/learn/learnreact" target="_blank">Scrimba React Course</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar">Build any data-driven UI — product listings, dashboards, social feeds. You understand React's core mental model: UI = f(state).</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="daily-sys">
+      <div class="daily-head">daily system — frontend (week 1–2)</div>
+      <div class="daily-body">
+        <div class="daily-col"><strong>Morning (1hr)</strong>Read one concept from MDN or javascript.info. No videos — just docs + examples.</div>
+        <div class="daily-col"><strong>Afternoon (2–3hr)</strong>Build. Add one new feature to your current project. Push to GitHub every day.</div>
+        <div class="daily-col"><strong>Evening (30min)</strong>Open a real site (Swiggy, Zomato). Inspect elements. Identify every CSS property you see.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKEND -->
+  <div class="phase-section" id="phase-be">
+    <div class="phase-header">
+      <span class="phase-num be">Week 3–4</span>
+      <div>
+        <div class="phase-title">Backend — What processes the request</div>
+        <div class="phase-why">The frontend sends a request. The backend decides what happens next — validates your password, charges your card, assigns a delivery partner. Users never see it, but it's the entire brain of the app.</div>
+      </div>
+    </div>
+    <div class="scenario-box be">
+      <div class="label">Real-world scenario</div>
+      You enter your phone number on Swiggy and click "Send OTP". Swiggy's backend receives that number, generates a 6-digit OTP, stores it temporarily, and triggers an SMS via a third-party API (like Twilio). Your frontend just showed a button — the backend did everything.
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P4</span>
+            <span class="proj-name">Flipkart-style Product REST API</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-be">Week 3 · Node.js + Express</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">When Flipkart's app loads, it calls GET /api/products?category=mobiles. The backend responds with a JSON array of products. When you tap a product, it calls GET /api/products/123 — the backend finds that product by ID and returns it. This is exactly what you'll build.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Node.js Basics</div><div class="c-desc">How JS runs on a server, not a browser. require(), module.exports</div></div>
+            <div class="concept-item"><div class="c-name">Express Setup</div><div class="c-desc">const app = express(). app.listen(3000). app.get('/route', handler)</div></div>
+            <div class="concept-item"><div class="c-name">REST Principles</div><div class="c-desc">GET (read), POST (create), PUT (update), DELETE — proper HTTP verbs</div></div>
+            <div class="concept-item"><div class="c-name">Route Parameters</div><div class="c-desc">req.params.id — /products/:id extracts the ID from URL</div></div>
+            <div class="concept-item"><div class="c-name">Query Strings</div><div class="c-desc">req.query.category — /products?category=mobiles filters on server</div></div>
+            <div class="concept-item"><div class="c-name">Middleware</div><div class="c-desc">Functions that run before your route handler. express.json() parses bodies</div></div>
+            <div class="concept-item"><div class="c-name">HTTP Status Codes</div><div class="c-desc">200 OK, 201 Created, 404 Not Found, 400 Bad Request, 500 Server Error</div></div>
+            <div class="concept-item"><div class="c-name">Postman Testing</div><div class="c-desc">Test every route before connecting to frontend. Saves hours of debugging.</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>mkdir flipkart-api && npm init -y && npm install express. Create index.js.</li>
+            <li><span class="step-n">02</span>Hardcode a products array (10 items: id, name, price, category, rating). This is your fake database for now.</li>
+            <li><span class="step-n">03</span>GET /api/products — returns all products. GET /api/products/:id — finds by ID, returns 404 if not found.</li>
+            <li><span class="step-n">04</span>Add query filter: GET /api/products?category=mobiles — filter the array by category before responding</li>
+            <li><span class="step-n">05</span>POST /api/products — read req.body, validate that name+price exist, push to array, return 201</li>
+            <li><span class="step-n">06</span>PUT /api/products/:id — find item, update its fields from req.body, return updated item</li>
+            <li><span class="step-n">07</span>DELETE /api/products/:id — remove from array, return 200 with message. Test all 5 routes in Postman.</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://nodejs.org/en/docs" target="_blank">Node.js official docs</a>
+            <a class="res-chip" href="https://expressjs.com/en/guide/routing.html" target="_blank">Express routing guide</a>
+            <a class="res-chip" href="https://www.youtube.com/@TraversyMedia" target="_blank">Traversy Media (YT)</a>
+            <a class="res-chip" href="https://www.postman.com/downloads/" target="_blank">Download Postman</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar be">Build any REST API. This is the exact pattern used by every company — Flipkart, Amazon, Swiggy — for their internal services. You now speak the same language as production backends.</div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P5</span>
+            <span class="proj-name">Instagram-style JWT Auth System</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-be">Week 4 · Auth + Middleware</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">When you log into Instagram, the server verifies your password and returns a "token" — a digital ID card. Every future request (posting a photo, following someone) sends this token. The server reads it to know who you are without checking the database each time. This is JWT authentication.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Password Hashing</div><div class="c-desc">bcrypt hashes passwords — storing plain text = catastrophic security failure</div></div>
+            <div class="concept-item"><div class="c-name">JWT Tokens</div><div class="c-desc">jsonwebtoken — sign a token on login, verify it on every protected route</div></div>
+            <div class="concept-item"><div class="c-name">Auth Middleware</div><div class="c-desc">A function that reads the token from headers before any protected route runs</div></div>
+            <div class="concept-item"><div class="c-name">Protected Routes</div><div class="c-desc">Some routes only work if you're logged in — middleware blocks the rest</div></div>
+            <div class="concept-item"><div class="c-name">Environment Variables</div><div class="c-desc">dotenv — store JWT_SECRET in .env, never hardcode secrets</div></div>
+            <div class="concept-item"><div class="c-name">Error Handling</div><div class="c-desc">try/catch + next(err) — handle auth errors cleanly without crashing</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>npm install bcryptjs jsonwebtoken dotenv. Create .env with JWT_SECRET=your_secret_key</li>
+            <li><span class="step-n">02</span>POST /auth/register — hash the password with bcrypt.hash(password, 10), store user in array</li>
+            <li><span class="step-n">03</span>POST /auth/login — find user by email, compare password with bcrypt.compare(). If match: sign a JWT with user ID inside</li>
+            <li><span class="step-n">04</span>Create verifyToken middleware: reads Authorization header, extracts token, calls jwt.verify(). If invalid: return 401</li>
+            <li><span class="step-n">05</span>Create a protected route: GET /profile — attach verifyToken middleware. Only logged-in users get their profile data</li>
+            <li><span class="step-n">06</span>Test full flow in Postman: Register → Login → copy token → add as Bearer token header → hit /profile</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://jwt.io/introduction" target="_blank">jwt.io (understand tokens)</a>
+            <a class="res-chip" href="https://www.npmjs.com/package/bcryptjs" target="_blank">bcryptjs docs</a>
+            <a class="res-chip" href="https://www.youtube.com/@WebDevSimplified" target="_blank">Web Dev Simplified (YT)</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar be">Implement authentication — the #1 most asked backend skill in interviews. Every real app needs it. You now understand how Instagram, Gmail, and every other app knows who you are.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="daily-sys">
+      <div class="daily-head">daily system — backend (week 3–4)</div>
+      <div class="daily-body">
+        <div class="daily-col"><strong>Morning (1hr)</strong>Read one topic from Node.js or Express docs. Understand how it works, not just how to use it.</div>
+        <div class="daily-col"><strong>Afternoon (2–3hr)</strong>Add a new route or feature to your API. Test it in Postman before moving on.</div>
+        <div class="daily-col"><strong>Evening (30min)</strong>Think of one real app feature (Swiggy OTP, Zomato coupon). How would you build the backend for it?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATABASE -->
+  <div class="phase-section" id="phase-db">
+    <div class="phase-header">
+      <span class="phase-num db">Week 5</span>
+      <div>
+        <div class="phase-title">Database — Where data lives permanently</div>
+        <div class="phase-why">Your backend's in-memory arrays reset every time the server restarts. Databases persist data permanently. Your Amazon order history from 2019 exists because of a database. You'll learn both SQL (structured) and NoSQL (flexible).</div>
+      </div>
+    </div>
+    <div class="scenario-box db">
+      <div class="label">Real-world scenario</div>
+      When you open Netflix, it knows exactly where you paused your show. When you reorder your Swiggy favourites, it remembers your past orders. All of that is a database query running in milliseconds — SELECT * FROM orders WHERE user_id = 'you' ORDER BY date DESC.
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P6</span>
+            <span class="proj-name">Myntra Product Catalog with MongoDB</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-db">Week 5 · MongoDB + Mongoose</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">Myntra has millions of products — each with different fields (shoes have size, clothes have material). MongoDB handles this perfectly because each document can have different fields. When you search "Nike Air Force", MongoDB runs a full-text search across millions of products in milliseconds.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">MongoDB Basics</div><div class="c-desc">Documents (JSON objects) in Collections (like tables) in Databases</div></div>
+            <div class="concept-item"><div class="c-name">Mongoose</div><div class="c-desc">Schema + Model — gives MongoDB structure from Node.js</div></div>
+            <div class="concept-item"><div class="c-name">Schema Design</div><div class="c-desc">Define required fields, types, defaults for your data model</div></div>
+            <div class="concept-item"><div class="c-name">CRUD with Mongoose</div><div class="c-desc">Model.find(), .findById(), .create(), .findByIdAndUpdate(), .deleteOne()</div></div>
+            <div class="concept-item"><div class="c-name">Query Filtering</div><div class="c-desc">.find({category: 'shoes', price: {$lt: 2000}}) — filter like SQL WHERE</div></div>
+            <div class="concept-item"><div class="c-name">Population (Joins)</div><div class="c-desc">.populate('sellerId') — embed seller data in product response</div></div>
+            <div class="concept-item"><div class="c-name">Indexing</div><div class="c-desc">index: true on name field — makes text search dramatically faster</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Create free MongoDB Atlas cluster. npm install mongoose. Connect with mongoose.connect(MONGO_URI) in index.js</li>
+            <li><span class="step-n">02</span>Create Product schema: name (required), price (Number), category, brand, sizes (Array), stock (Number), rating</li>
+            <li><span class="step-n">03</span>Replace the hardcoded array in P4's API — now each route uses Product.find(), Product.findById() etc.</li>
+            <li><span class="step-n">04</span>Add filtering: GET /products?category=shoes&maxPrice=2000 — build a query object and pass to .find()</li>
+            <li><span class="step-n">05</span>Add pagination: skip and limit — GET /products?page=2&limit=20 for large catalogs</li>
+            <li><span class="step-n">06</span>Create a Seller model. Add sellerId field to Product. Use .populate('sellerId') to include seller name in product response</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://www.mongodb.com/docs/manual/" target="_blank">MongoDB official docs</a>
+            <a class="res-chip" href="https://mongoosejs.com/docs/guide.html" target="_blank">Mongoose guide</a>
+            <a class="res-chip" href="https://www.mongodb.com/cloud/atlas/register" target="_blank">MongoDB Atlas (free)</a>
+            <a class="res-chip" href="https://www.youtube.com/@NetNinja" target="_blank">Net Ninja MongoDB (YT)</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar db">Build any data-driven backend. Your API now actually stores and retrieves real data. This is the difference between a demo and a real application.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="daily-sys">
+      <div class="daily-head">daily system — database (week 5)</div>
+      <div class="daily-body">
+        <div class="daily-col"><strong>Morning (1hr)</strong>Learn one MongoDB operator or Mongoose feature. Write 3 example queries for it in isolation.</div>
+        <div class="daily-col"><strong>Afternoon (2–3hr)</strong>Integrate into your existing API. Replace array operations with real DB calls one route at a time.</div>
+        <div class="daily-col"><strong>Evening (30min)</strong>Open MongoDB Atlas → browse your actual documents. Understand the data structure you're creating.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTEGRATION -->
+  <div class="phase-section" id="phase-int">
+    <div class="phase-header">
+      <span class="phase-num int">Week 6–8</span>
+      <div>
+        <div class="phase-title">Integration — Connecting everything into real products</div>
+        <div class="phase-why">This is where full stack becomes real. Your React frontend calls your Express API, which reads from MongoDB. Everything works together. These three projects are your portfolio — they prove you can build complete products from scratch.</div>
+      </div>
+    </div>
+    <div class="scenario-box int">
+      <div class="label">Real-world scenario</div>
+      Every app you use is this: React (or some frontend) sends a request → Node/Python backend processes it → PostgreSQL/MongoDB stores or retrieves data → Response flows back → UI updates. Build this loop 3 times and you are full stack.
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P7</span>
+            <span class="proj-name">Full Auth System (Gmail-style signup/login)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-int">Week 6 · MERN Integration</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">Every app starts here. When you create a Gmail account — you fill the form, click submit, the frontend sends your data to Google's servers, the backend validates it, hashes your password, saves to DB, and returns a token. Your browser stores it. Now you're "logged in". Build this exact flow end-to-end.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Axios / fetch()</div><div class="c-desc">Call your backend API from React. Handle loading and error states.</div></div>
+            <div class="concept-item"><div class="c-name">CORS Setup</div><div class="c-desc">Allow React (port 3000) to call Express (port 5000) — blocked by default</div></div>
+            <div class="concept-item"><div class="c-name">Form Handling</div><div class="c-desc">Controlled inputs with useState. onSubmit sends data to backend.</div></div>
+            <div class="concept-item"><div class="c-name">Token Storage</div><div class="c-desc">Save JWT in localStorage or httpOnly cookie after login</div></div>
+            <div class="concept-item"><div class="c-name">Auth Context</div><div class="c-desc">useContext — share logged-in state across all React components</div></div>
+            <div class="concept-item"><div class="c-name">Protected Routes</div><div class="c-desc">In React Router: redirect to /login if no token exists</div></div>
+            <div class="concept-item"><div class="c-name">Form Validation</div><div class="c-desc">Validate on frontend (fast) + backend (secure). Both are required.</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Backend (from P5): update User model to save to MongoDB. Add validation — email must be unique.</li>
+            <li><span class="step-n">02</span>npm install cors in backend. Add CORS middleware allowing http://localhost:3000</li>
+            <li><span class="step-n">03</span>React: create SignupPage with controlled form (name, email, password). On submit: axios.post('/auth/register', formData)</li>
+            <li><span class="step-n">04</span>React: LoginPage — on success, store JWT in localStorage. Redirect to /dashboard</li>
+            <li><span class="step-n">05</span>Create AuthContext.jsx — stores {user, token, login(), logout()}. Wrap App in AuthContext.Provider</li>
+            <li><span class="step-n">06</span>In React Router: add PrivateRoute wrapper. If no token → redirect to /login. Else → render the component.</li>
+            <li><span class="step-n">07</span>Dashboard page: on load, call GET /profile with Authorization: Bearer token header. Display user's name and email.</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://reactrouter.com/en/main" target="_blank">React Router docs</a>
+            <a class="res-chip" href="https://axios-http.com/docs/intro" target="_blank">Axios docs</a>
+            <a class="res-chip" href="https://react.dev/reference/react/useContext" target="_blank">React Context API</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar int">Add authentication to any project. This is the most-asked interview task: "Build a login system". You'll complete it in hours, not days.</div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P8</span>
+            <span class="proj-name">Mini E-Commerce App (Amazon-lite)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-int">Week 7 · Full MERN</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">Amazon's core loop: browse products → add to cart → checkout → see order history. This is everything you've built so far — combined into one full product. This project alone is enough to get a full stack interview call.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Data Relationships</div><div class="c-desc">Order schema references User + Product IDs. Real relational design.</div></div>
+            <div class="concept-item"><div class="c-name">Cart State (Redux)</div><div class="c-desc">Global cart state shared between Header count + Cart page + Checkout</div></div>
+            <div class="concept-item"><div class="c-name">API Integration</div><div class="c-desc">Every React component fetches real data from your Express API</div></div>
+            <div class="concept-item"><div class="c-name">Order Flow</div><div class="c-desc">POST /orders — saves cart items as an order. Reduces product stock.</div></div>
+            <div class="concept-item"><div class="c-name">Image Upload</div><div class="c-desc">Multer middleware + Cloudinary — upload and store product images</div></div>
+            <div class="concept-item"><div class="c-name">Search + Filter</div><div class="c-desc">Real-time search hits your API on every keystroke with debounce</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Connect P3 (React UI) + P6 (MongoDB products API). Products page now fetches real data from DB.</li>
+            <li><span class="step-n">02</span>Add Redux Toolkit for cart. cartSlice with addItem, removeItem, clearCart actions. Header shows cart count.</li>
+            <li><span class="step-n">03</span>Cart page: renders cart items from Redux store. Shows subtotal. "Checkout" button is visible only if logged in.</li>
+            <li><span class="step-n">04</span>Backend: create Order model — userId, items (array of {productId, qty, price}), totalAmount, status</li>
+            <li><span class="step-n">05</span>POST /orders — protected route. Saves order to DB. Returns order ID. Frontend clears cart on success.</li>
+            <li><span class="step-n">06</span>GET /orders/my — returns all orders for logged-in user. "My Orders" page lists them with date and status.</li>
+            <li><span class="step-n">07</span>Add product image upload with Multer. Store image URL in product document. Display in product cards.</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://redux-toolkit.js.org/introduction/getting-started" target="_blank">Redux Toolkit docs</a>
+            <a class="res-chip" href="https://cloudinary.com/documentation" target="_blank">Cloudinary docs</a>
+            <a class="res-chip" href="https://www.npmjs.com/package/multer" target="_blank">Multer docs</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar int">This project is your portfolio centrepiece. It shows product listing, auth, cart, checkout, order history — the complete e-commerce flow. Most companies will hire you based on this alone.</div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-head" onclick="toggleProject(this)">
+          <div class="proj-left">
+            <span class="proj-num">P9</span>
+            <span class="proj-name">Real-time Task Manager (Notion/Trello-lite)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="proj-tag week-int">Week 8 · WebSockets + Deployment</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="section-label">Real-world scenario</p>
+          <div class="real-scenario">In Notion, when your teammate edits a document — you see it update in real-time without refreshing. That's WebSockets — a persistent, two-way connection. When they move a Trello card, it appears on your board instantly. This is the final level of full stack.</div>
+
+          <p class="section-label">Concepts you'll learn</p>
+          <div class="concepts-grid">
+            <div class="concept-item"><div class="c-name">Socket.io</div><div class="c-desc">WebSocket library — emit events from server to all connected clients</div></div>
+            <div class="concept-item"><div class="c-name">Real-time Events</div><div class="c-desc">task:created, task:updated, task:deleted broadcast to all users in a room</div></div>
+            <div class="concept-item"><div class="c-name">Deployment</div><div class="c-desc">Backend → Render.com, Frontend → Vercel, DB → MongoDB Atlas. All free.</div></div>
+            <div class="concept-item"><div class="c-name">Environment Config</div><div class="c-desc">Different .env for local vs production. REACT_APP_ prefix for frontend vars</div></div>
+            <div class="concept-item"><div class="c-name">Drag & Drop UI</div><div class="c-desc">react-beautiful-dnd — drag tasks between "Todo / In Progress / Done" columns</div></div>
+          </div>
+
+          <p class="section-label">Step-by-step build</p>
+          <ul class="steps-list">
+            <li><span class="step-n">01</span>Backend: Task model — title, description, status (todo/inprogress/done), userId, order. Full CRUD API.</li>
+            <li><span class="step-n">02</span>npm install socket.io. Attach Socket.io to Express server. On task create/update/delete: emit to all connected clients</li>
+            <li><span class="step-n">03</span>React: npm install socket.io-client. Connect on app load. Listen for task events and update local state</li>
+            <li><span class="step-n">04</span>Build Kanban board UI: 3 columns (Todo, In Progress, Done). Tasks are draggable cards using react-beautiful-dnd</li>
+            <li><span class="step-n">05</span>When card is dragged to new column: call PATCH /tasks/:id with new status. Server emits task:updated to all clients.</li>
+            <li><span class="step-n">06</span>Deploy backend to Render.com. Set env vars (MONGO_URI, JWT_SECRET) in Render dashboard.</li>
+            <li><span class="step-n">07</span>Deploy frontend to Vercel. Set REACT_APP_API_URL to your Render URL. Test the full live app.</li>
+          </ul>
+
+          <p class="section-label">Where to learn</p>
+          <div class="resources-row">
+            <a class="res-chip" href="https://socket.io/docs/v4/" target="_blank">Socket.io docs</a>
+            <a class="res-chip" href="https://render.com/docs" target="_blank">Render deployment docs</a>
+            <a class="res-chip" href="https://vercel.com/docs" target="_blank">Vercel docs</a>
+          </div>
+
+          <p class="section-label">What you can do after this</p>
+          <div class="outcome-bar int">Your app is live on the internet with a real URL. You can send it to anyone. Real-time, deployed, full stack. This is how you prove you are a full stack developer — not by saying it, but by sharing a link.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="daily-sys">
+      <div class="daily-head">daily system — integration (week 6–8)</div>
+      <div class="daily-body">
+        <div class="daily-col"><strong>Morning (1hr)</strong>Review what broke yesterday. Fix one bug before adding new features. Read error messages fully — they tell you exactly what's wrong.</div>
+        <div class="daily-col"><strong>Afternoon (3hr)</strong>Build one complete feature end-to-end: UI → API → DB → back to UI. Don't build only the frontend or only the backend.</div>
+        <div class="daily-col"><strong>Evening (30min)</strong>Push to GitHub. Write a commit message that explains what you built. Your GitHub history is your portfolio evidence.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showPhase(phase, tabEl) {
+    document.querySelectorAll('.phase-section').forEach(s => s.classList.remove('visible'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('phase-' + phase).classList.add('visible');
+    tabEl.classList.add('active');
+  }
+
+  function toggleProject(headEl) {
+    const body = headEl.nextElementSibling;
+    const chevron = headEl.querySelector('.chevron');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    headEl.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('rotated', !isOpen);
+  }
+</script>
